@@ -34,7 +34,12 @@ export function NewHeader() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 8);
+    // Transparent over the hero; the bar gets its background once the hero has scrolled away
+    const on = () => {
+      const hero = document.getElementById("hero");
+      const end = hero ? hero.offsetTop + hero.offsetHeight - 64 : 8;
+      setScrolled(window.scrollY > end);
+    };
     on();
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
@@ -96,7 +101,7 @@ export function StickyPill() {
       className={`fixed inset-x-0 bottom-5 z-40 flex justify-center px-4 transition duration-300 ${show ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"}`}
       aria-hidden={!show}
     >
-      <div className="flex items-center gap-3 rounded-full bg-[#111110] py-1.5 pl-4 pr-1.5 text-white shadow-2xl shadow-black/25">
+      <div className="flex items-center gap-3 rounded-full bg-[#111110] py-1.5 pl-4 pr-1.5 text-white shadow-2xl shadow-black/25 ring-1 ring-white/10">
         <span className="whitespace-nowrap font-mono text-[12px] text-white/80">
           <span className="sm:hidden">Bring your agent.</span>
           <span className="hidden sm:inline">Bring the agent you already use.</span>
