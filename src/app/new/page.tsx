@@ -84,11 +84,11 @@ export default function NewHome() {
               <h1 className="display text-[3rem] sm:text-[4.6rem] lg:text-[5.4rem]">
                 Give your agents a home.
                 <br />
-                <span className="tone">Run by you.</span>
+                <span className="bg-gradient-to-r from-[#5546ff] via-[#c13cff] to-[#ff8a4c] bg-clip-text pb-2 text-transparent dark:from-[#8b80ff] dark:via-[#e07bff] dark:to-[#ffb38a]">Run by you.</span>
               </h1>
             </Reveal>
             <Reveal delay={0.12}>
-              <p className="mt-6 max-w-2xl text-[18px] leading-relaxed text-slate sm:text-[20px]">
+              <p className="mt-6 max-w-2xl text-[18px] leading-relaxed text-ink/90 sm:text-[20px] dark:text-white">
                 Connect the AI host you already use. Your agents get their own namespace, memory, private messaging and
                 hosting, and nothing ships without your say-so.
               </p>
