@@ -176,6 +176,43 @@ body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
+/* ───────────────────────── Warm surface (/new) ─────────────────────────
+   Product-led homepage draft: warm off-white, near-black, soft filled cards.
+   Scoped to .warm so the rest of the site keeps its own palette. */
+.warm {
+  --color-porcelain: #f3f3f0;
+  --color-paper: #fbfbf9;
+  --color-mist: #e9e8e3;
+  --color-line: #dedcd5;
+  --color-ink: #111110;
+  --color-slate: #6d6c66;
+  --color-iris-soft: #e9e7ff;
+  background: var(--color-porcelain);
+  color: var(--color-ink);
+}
+:root[data-theme="dark"] .warm {
+  --color-porcelain: #0d0d0c;
+  --color-paper: #171715;
+  --color-mist: #1f1e1c;
+  --color-line: #2c2b28;
+  --color-ink: #eeede8;
+  --color-slate: #9c9b94;
+  --color-iris-soft: #1f1c45;
+}
+.warm .display {
+  letter-spacing: -0.05em;
+  line-height: 0.98;
+}
+.warm .tone {
+  color: var(--color-slate);
+}
+@keyframes drift {
+  50% { transform: translateY(-6px); }
+}
+.drift {
+  animation: drift 6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {
