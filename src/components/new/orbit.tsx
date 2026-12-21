@@ -43,7 +43,7 @@ export function NamespaceOrbit() {
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
           <span className="pulse-ring absolute inset-0 rounded-full bg-iris/20" aria-hidden />
           <span className="pulse-ring absolute inset-0 rounded-full bg-iris/15 [animation-delay:1.2s]" aria-hidden />
-          <div className="relative flex h-32 w-32 flex-col items-center justify-center rounded-full bg-[#111110] text-white shadow-2xl shadow-black/25">
+          <div className="relative flex h-32 w-32 flex-col items-center justify-center rounded-full bg-[#0d0f1c] text-white shadow-2xl shadow-black/25">
             <LogoMark size={38} />
             <span className="mt-1.5 font-mono text-[10px] text-white/60">your namespace</span>
           </div>

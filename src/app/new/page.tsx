@@ -21,7 +21,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Reveal } from "@/components/ui";
-import { NewFooter, NewHeader, StickyPill } from "@/components/new/chrome";
+import { NewFooter, NewHeader } from "@/components/new/chrome";
 import { BootstrapSwitcher, BuiltInHelp, GoDeeper, HostChips } from "@/components/new/interactive";
 import { BuildingBlocks } from "@/components/new/building-blocks";
 import { NamespaceOrbit } from "@/components/new/orbit";
@@ -30,7 +30,7 @@ import { closingIdeas, ethos, faqs, hosts, newLinks } from "@/lib/new-site";
 import payTheoryLogo from "../../../public/partners/pay-theory.png";
 
 /*
- * /new: product-led homepage draft, modelled on ample.computer and journeys A–H.
+ * /new: product-led homepage draft, built around journeys A–H.
  * Lives beside the current homepage; content waiting on the client is marked TODO(confirm)
  * in src/lib/new-site.ts.
  */
@@ -42,8 +42,17 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false }, // draft page
 };
 
-function Eyebrow({ children }: { children: React.ReactNode }) {
-  return <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-slate">{children}</p>;
+/* Section eyebrows read as routes inside your namespace */
+function Eyebrow({ path }: { path: string }) {
+  return (
+    <p className="inline-flex items-center gap-2 font-mono text-[13px] text-slate">
+      <span className="h-1.5 w-1.5 rounded-full bg-iris" aria-hidden />
+      <span>
+        <span className="text-iris">/</span>
+        {path}
+      </span>
+    </p>
+  );
 }
 
 function H2({ children, className = "" }: { children: React.ReactNode; className?: string }) {
@@ -68,7 +77,7 @@ const ideaIcons: LucideIcon[] = [Bot, MessageSquareLock, GitBranch, Boxes, Shiel
 
 export default function NewHome() {
   return (
-    <div className="warm min-h-screen overflow-x-clip">
+    <div className="cloudy min-h-screen overflow-x-clip">
       <NewHeader />
       <main>
         {/* ── 1 · Hero (A, B) ── */}
@@ -109,24 +118,25 @@ export default function NewHome() {
         </section>
 
         {/* ── 2 · The five building blocks, as story cards (A) ── */}
-        <section id="primitives" className="scroll-mt-20 pb-20 pt-6">
-          <div className="px-4 sm:px-6">
-          <div className="mx-auto mb-10 flex max-w-6xl flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <Reveal>
-              <H2>
+        <section id="primitives" className="scroll-mt-20 px-4 pb-20 pt-6 sm:px-6">
+          <div className="mx-auto max-w-6xl">
+            <Reveal className="mb-10">
+              <Eyebrow path="primitives" />
+              <H2 className="mt-4">
                 Five building blocks. <span className="tone">All yours.</span>
               </H2>
             </Reveal>
+            <Reveal delay={0.06}>
+              <BuildingBlocks />
+            </Reveal>
           </div>
-          </div>
-          <BuildingBlocks />
         </section>
 
         {/* ── 3 · How it works (B) ── */}
         <section id="how" className="scroll-mt-20 px-4 py-20 sm:px-6">
           <div className="mx-auto max-w-6xl">
             <Reveal>
-              <Eyebrow>How it works</Eyebrow>
+              <Eyebrow path="how-it-works" />
               <H2 className="mt-4 max-w-3xl">
                 Sign up, connect, meet Progenitor. <span className="tone">No servers to wire.</span>
               </H2>
@@ -209,7 +219,7 @@ export default function NewHome() {
         <section id="deeper" className="scroll-mt-20 px-4 py-20 sm:px-6">
           <div className="mx-auto max-w-6xl">
             <Reveal>
-              <Eyebrow>Go deeper</Eyebrow>
+              <Eyebrow path="go-deeper" />
               <H2 className="mt-4 max-w-3xl">
                 Build, talk privately, react, ship and share. <span className="tone">Pick a thread.</span>
               </H2>
@@ -224,7 +234,7 @@ export default function NewHome() {
         <section className="px-4 py-20 sm:px-6">
           <div className="mx-auto max-w-6xl">
             <Reveal>
-              <Eyebrow>Help is built in</Eyebrow>
+              <Eyebrow path="help" />
               <H2 className="mt-4 max-w-3xl">
                 Ask your agent how. <span className="tone">It answers from the docs.</span>
               </H2>
@@ -244,7 +254,7 @@ export default function NewHome() {
           <div className="mx-auto max-w-6xl">
             <Reveal className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <div>
-                <Eyebrow>The Aspiring Ethos</Eyebrow>
+                <Eyebrow path="ethos" />
                 <H2 className="mt-4 max-w-2xl">
                   How we think about <span className="tone">agents and people.</span>
                 </H2>
@@ -275,7 +285,7 @@ export default function NewHome() {
 
         {/* ── 8 · Proof ── */}
         <section className="px-4 py-12 sm:px-6">
-          <Reveal className="mx-auto flex max-w-6xl flex-col items-start gap-6 rounded-[28px] bg-[#ece6f6] p-8 text-[#111110] sm:flex-row sm:items-center sm:justify-between sm:p-10 dark:bg-[#1f1a2b] dark:text-[#eeede8]">
+          <Reveal className="mx-auto flex max-w-6xl flex-col items-start gap-6 rounded-[28px] bg-[#ece6f6] p-8 text-[#0d0f1c] sm:flex-row sm:items-center sm:justify-between sm:p-10 dark:bg-[#1f1a2b] dark:text-[#eeede8]">
             <div className="flex items-center gap-4">
               <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white">
                 <Image src={payTheoryLogo} alt="" className="h-9 w-auto" />
@@ -285,7 +295,7 @@ export default function NewHome() {
                 <p className="mt-1 text-[1.3rem] font-semibold tracking-[-0.02em]">Pay Theory builds on Theory Cloud.</p>
               </div>
             </div>
-            <Link href="/customers/pay-theory" className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#111110] px-5 py-3 text-[14px] font-semibold text-white">
+            <Link href="/customers/pay-theory" className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#0d0f1c] px-5 py-3 text-[14px] font-semibold text-white">
               Read the story <ArrowRight size={14} />
             </Link>
           </Reveal>
@@ -364,7 +374,6 @@ export default function NewHome() {
         </section>
       </main>
       <NewFooter />
-      <StickyPill />
     </div>
   );
 }

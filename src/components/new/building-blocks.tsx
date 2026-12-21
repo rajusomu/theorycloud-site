@@ -10,15 +10,12 @@ import {
   Boxes,
   Brain,
   Check,
-  ChevronLeft,
-  ChevronRight,
   Copy,
   GitBranch,
   KeyRound,
   Loader2,
   Lock,
   Mail,
-  Plus,
   RotateCcw,
   Send,
   Sparkles,
@@ -28,8 +25,8 @@ import { HostLogo } from "./host-logo";
 import { primitives } from "@/lib/new-site";
 
 /*
- * Five building blocks as story cards (Ample pattern): a pastel card with a headline, a small
- * working product UI rising from the bottom, and a "+" that opens the details.
+ * Five building blocks as a switcher: pick a block on the left, its working product UI
+ * plays on the stage at the right (inline under the open item on small screens).
  * The mock UIs use fixed colours so they read like product screenshots in either theme.
  * Every name and figure inside them is example data.
  */
@@ -37,8 +34,8 @@ import { primitives } from "@/lib/new-site";
 /* ── Shared mock pieces ── */
 function Frame({ title, dark = false, children }: { title?: React.ReactNode; dark?: boolean; children: React.ReactNode }) {
   return (
-    <div className={`overflow-hidden rounded-t-[20px] border text-left shadow-[0_24px_60px_-20px_rgba(17,17,16,0.35)] ${dark ? "border-white/10 bg-[#16161a] text-[#e9e9ee]" : "border-black/5 bg-white text-[#16161a]"}`}>
-      <div className={`flex items-center gap-3 px-4 py-2.5 ${dark ? "bg-[#1f1f25]" : "bg-[#f1f0ec]"}`}>
+    <div className={`overflow-hidden rounded-[18px] border text-left shadow-[0_24px_60px_-20px_rgba(17,17,16,0.35)] ${dark ? "border-white/10 bg-[#16161a] text-[#e9e9ee]" : "border-black/5 bg-white text-[#16161a]"}`}>
+      <div className={`flex items-center gap-3 px-4 py-2.5 ${dark ? "bg-[#1f1f25]" : "bg-[#f1f2f7]"}`}>
         <span className="flex gap-1.5" aria-hidden>
           {[0, 1, 2].map((i) => (
             <span key={i} className={`h-2.5 w-2.5 rounded-full ${dark ? "bg-white/15" : "bg-black/12"}`} />
@@ -74,7 +71,7 @@ function NamespaceMock() {
       <div className="p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#111110] text-[15px] font-bold text-[#f6e6b4]">A</span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0d0f1c] text-[15px] font-bold text-[#f6e6b4]">A</span>
             <div>
               <div className="text-[15px] font-semibold leading-tight">acme</div>
               <div className="text-[11px] text-black/45">namespace · 3 owners</div>
@@ -345,100 +342,114 @@ function HostingMock() {
   );
 }
 
-/* ── Cards ── */
-const cards = [
-  { key: "Namespaces", tint: "bg-[#f6e6b4] dark:bg-[#3a3320]", title: "Everything your agents own, at one address.", sub: "A namespace holds your agents, memory, knowledge, keys and apps, plus the people you trust with them.", Mock: NamespaceMock },
-  { key: "Progenitor", tint: "bg-[#ddd5f3] dark:bg-[#2c2742]", title: "The agent that builds your agents.", sub: "Draft with Progenitor right in your AI host. Nothing goes live until you say so.", Mock: ProgenitorMock },
-  { key: "Agents", tint: "bg-[#cfe3ec] dark:bg-[#1f2f37]", title: "Agents that remember who they're helping.", sub: "Memory scoped to each person, answers from your own library, and a mailbox when they need one.", Mock: AgentMock },
-  { key: "E2EE Cells", tint: "bg-[#d8ead9] dark:bg-[#1f3123]", title: "Private rooms where your agent is invited.", sub: "End-to-end encrypted cells with fixed members and an end date. Your agent joins with its own keys.", Mock: CellMock },
-  { key: "Hosted Apps", tint: "bg-[#f5d9c8] dark:bg-[#3a2a22]", title: "Ship an app to a corner that's only yours.", sub: "Vetted, approved once, deployed to your own .theorycloud.app, with a receipt for every change.", Mock: HostingMock },
+/* ── The switcher: a list of the five blocks beside one live stage ── */
+const blocks = [
+  { key: "Namespaces", path: "/namespaces", glow: "#f5b83d", title: "Everything your agents own, at one address.", sub: "A namespace holds your agents, memory, knowledge, keys and apps, plus the people you trust with them.", Mock: NamespaceMock },
+  { key: "Progenitor", path: "/progenitor", glow: "#7a5cff", title: "The agent that builds your agents.", sub: "Draft with Progenitor right in your AI host. Nothing goes live until you say so.", Mock: ProgenitorMock },
+  { key: "Agents", path: "/agents", glow: "#2ea7ff", title: "Agents that remember who they're helping.", sub: "Memory scoped to each person, answers from your own library, and a mailbox when they need one.", Mock: AgentMock },
+  { key: "E2EE Cells", path: "/cells", glow: "#14b8a6", title: "Private rooms where your agent is invited.", sub: "End-to-end encrypted cells with fixed members and an end date. Your agent joins with its own keys.", Mock: CellMock },
+  { key: "Hosted Apps", path: "/apps", glow: "#ff8a4c", title: "Ship an app to a corner that's only yours.", sub: "Vetted, approved once, deployed to your own .theorycloud.app, with a receipt for every change.", Mock: HostingMock },
 ] as const;
 
-function Card({ card }: { card: (typeof cards)[number] }) {
-  const [open, setOpen] = useState(false);
-  const p = primitives.find((x) => x.name === card.key)!;
-  const external = p.href.startsWith("http");
+function Stage({ block, className = "" }: { block: (typeof blocks)[number]; className?: string }) {
   return (
-    <article className={`relative flex h-[600px] w-[86vw] shrink-0 snap-start flex-col overflow-hidden rounded-[32px] sm:w-[440px] ${card.tint}`}>
-      <div className="px-8 pt-9">
-        <div className="flex items-center justify-between gap-3">
-          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink/55">{card.key}</span>
-          <Badge status={p.status} />
-        </div>
-        <h3 className="mt-4 text-[1.75rem] font-semibold leading-[1.08] tracking-[-0.035em]">{card.title}</h3>
-        <p className="mt-3 text-[15.5px] leading-relaxed text-ink/70">{card.sub}</p>
+    <div className={`route-dots relative overflow-hidden rounded-[28px] border border-line bg-paper ${className}`}>
+      {/* a soft glow in the block's colour, so each one has its own light */}
+      <div
+        className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full opacity-40 blur-[70px] transition-colors duration-500 dark:opacity-25"
+        style={{ background: block.glow }}
+        aria-hidden
+      />
+      <div className="relative flex items-center gap-2 border-b border-line px-5 py-3 font-mono text-[12px] text-slate">
+        <span className="h-2 w-2 rounded-full" style={{ background: block.glow }} />
+        theorymcp.ai/acme<span className="text-ink">{block.path}</span>
       </div>
-      <div className="mt-auto translate-y-6 px-8 pt-6 sm:px-10">
-        <card.Mock />
-      </div>
-
-      {/* Details sheet behind the "+" */}
-      <AnimatePresence>
-        {open && (
+      {/* fixed height on wide screens so the stage doesn't jump between blocks */}
+      <div className="relative flex items-center px-5 py-8 sm:px-10 sm:py-10 lg:min-h-[460px]">
+        <AnimatePresence mode="wait">
           <motion.div
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "100%" }}
-            transition={{ type: "spring", bounce: 0.1, duration: 0.5 }}
-            className={`absolute inset-0 z-10 flex flex-col px-8 pb-24 pt-9 ${card.tint}`}
+            key={block.key}
+            initial={{ opacity: 0, y: 14, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.98 }}
+            transition={{ duration: 0.28, ease: "easeOut" }}
+            className="mx-auto w-full max-w-[420px]"
           >
-            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink/55">{card.key}</span>
-            <h3 className="mt-4 text-[1.6rem] font-semibold leading-[1.1] tracking-[-0.035em]">{p.line}</h3>
-            <p className="mt-4 text-[15.5px] leading-relaxed text-ink/75">{p.body}</p>
-            <div className="mt-6">
-              <Badge status={p.status} />
-            </div>
-            <Link
-              href={p.href}
-              {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
-              className="mt-auto inline-flex items-center gap-1.5 self-start text-[15px] font-semibold underline underline-offset-4"
-            >
-              Learn more <ArrowRight size={15} />
-            </Link>
+            <block.Mock />
           </motion.div>
-        )}
-      </AnimatePresence>
-
-      <button
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        aria-label={open ? `Close ${card.key} details` : `More about ${card.key}`}
-        className="absolute bottom-6 right-6 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-[#111110] text-white shadow-xl transition hover:scale-105"
-      >
-        <Plus size={24} className={`transition ${open ? "rotate-45" : ""}`} />
-      </button>
-    </article>
+        </AnimatePresence>
+      </div>
+    </div>
   );
 }
 
 export function BuildingBlocks() {
-  const track = useRef<HTMLDivElement>(null);
-  const nudge = (dir: 1 | -1) => track.current?.scrollBy({ left: dir * 456, behavior: "smooth" });
+  const [active, setActive] = useState(0);
+  const cur = blocks[active];
   return (
-    <div>
-      <div
-        ref={track}
-        // Cards start in line with the page's text column, then run off the right edge
-        className="flex snap-x snap-mandatory gap-4 overflow-x-auto px-[max(1rem,calc((100vw-72rem)/2))] pb-4 [scroll-padding-left:max(1rem,calc((100vw-72rem)/2))] [scrollbar-width:none] sm:px-[max(1.5rem,calc((100vw-72rem)/2))] sm:[scroll-padding-left:max(1.5rem,calc((100vw-72rem)/2))] [&::-webkit-scrollbar]:hidden"
-      >
-        {cards.map((c) => (
-          <Card key={c.key} card={c} />
-        ))}
-      </div>
-      <div className="px-4 sm:px-6">
-      <div className="mx-auto mt-4 flex max-w-6xl items-center justify-between">
-        <p className="flex items-center gap-1.5 text-[13px] text-slate">
-          <Sparkles size={13} /> Try them. The screens are interactive. Example data throughout.
-        </p>
-        <div className="flex gap-2">
-          <button onClick={() => nudge(-1)} aria-label="Previous building block" className="flex h-11 w-11 items-center justify-center rounded-full bg-paper transition hover:bg-mist">
-            <ChevronLeft size={18} />
-          </button>
-          <button onClick={() => nudge(1)} aria-label="Next building block" className="flex h-11 w-11 items-center justify-center rounded-full bg-paper transition hover:bg-mist">
-            <ChevronRight size={18} />
-          </button>
+    <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-10 [&>*]:min-w-0">
+      <ul className="border-t border-line">
+        {blocks.map((b, i) => {
+          const p = primitives.find((x) => x.name === b.key)!;
+          const on = i === active;
+          const external = p.href.startsWith("http");
+          return (
+            <li key={b.key} className="relative border-b border-line">
+              {/* the active rail, in the block's colour */}
+              <span
+                className={`absolute left-0 top-0 h-full w-[3px] origin-top transition-transform duration-300 ${on ? "scale-y-100" : "scale-y-0"}`}
+                style={{ background: b.glow }}
+                aria-hidden
+              />
+              <button
+                aria-expanded={on}
+                onClick={() => setActive(i)}
+                className="flex w-full items-center justify-between gap-4 py-5 pl-5 pr-1 text-left"
+              >
+                <span className="min-w-0">
+                  <span className="block font-mono text-[12px] text-slate">{b.path}</span>
+                  <span className={`mt-1 block text-[1.35rem] font-semibold leading-tight tracking-[-0.03em] transition sm:text-[1.5rem] ${on ? "" : "text-ink/45 hover:text-ink/75"}`}>
+                    {b.key}
+                  </span>
+                </span>
+                <Badge status={p.status} />
+              </button>
+              <AnimatePresence initial={false}>
+                {on && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.3, ease: "easeOut" }}
+                    className="overflow-hidden"
+                  >
+                    <div className="pb-6 pl-5 pr-1">
+                      <p className="text-[17px] font-semibold leading-snug tracking-[-0.02em]">{b.title}</p>
+                      <p className="mt-2 text-[15px] leading-relaxed text-slate">{b.sub}</p>
+                      <Link
+                        href={p.href}
+                        {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+                        className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-semibold underline underline-offset-4"
+                      >
+                        Learn more <ArrowRight size={14} />
+                      </Link>
+                      {/* small screens: the stage sits inside the open item */}
+                      <Stage block={b} className="mt-6 lg:hidden" />
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </li>
+          );
+        })}
+        <li className="flex items-center gap-1.5 pt-4 text-[13px] text-slate">
+          <Sparkles size={13} /> The screens are interactive. Example data throughout.
+        </li>
+      </ul>
+      <div className="hidden lg:block">
+        <div className="sticky top-24">
+          <Stage block={cur} />
         </div>
-      </div>
       </div>
     </div>
   );

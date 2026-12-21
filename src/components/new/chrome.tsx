@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { LogoMark } from "../logo";
 import { ThemeToggle } from "../theme";
 import { maturityLabel, newLinks, type Maturity } from "@/lib/new-site";
@@ -81,36 +81,6 @@ export function NewHeader() {
         </div>
       )}
     </header>
-  );
-}
-
-/* Sticky pill: appears after the hero, hides near the footer */
-export function StickyPill() {
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    const on = () => {
-      const nearEnd = window.innerHeight + window.scrollY > document.body.scrollHeight - 420;
-      setShow(window.scrollY > 640 && !nearEnd);
-    };
-    on();
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
-  }, []);
-  return (
-    <div
-      className={`fixed inset-x-0 bottom-5 z-40 flex justify-center px-4 transition duration-300 ${show ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"}`}
-      aria-hidden={!show}
-    >
-      <div className="flex items-center gap-3 rounded-full bg-[#111110] py-1.5 pl-4 pr-1.5 text-white shadow-2xl shadow-black/25 ring-1 ring-white/10">
-        <span className="whitespace-nowrap font-mono text-[12px] text-white/80">
-          <span className="sm:hidden">Bring your agent.</span>
-          <span className="hidden sm:inline">Bring the agent you already use.</span>
-        </span>
-        <Link href={newLinks.signUp} tabIndex={show ? 0 : -1} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[#111110]">
-          Sign up <ArrowRight size={13} />
-        </Link>
-      </div>
-    </div>
   );
 }
 

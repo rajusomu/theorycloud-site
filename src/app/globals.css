@@ -176,35 +176,47 @@ body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* ───────────────────────── Warm surface (/new) ─────────────────────────
-   Product-led homepage draft: warm off-white, near-black, soft filled cards.
-   Scoped to .warm so the rest of the site keeps its own palette. */
-.warm {
-  --color-porcelain: #f3f3f0;
-  --color-paper: #fbfbf9;
-  --color-mist: #e9e8e3;
-  --color-line: #dedcd5;
-  --color-ink: #111110;
-  --color-slate: #6d6c66;
+/* ───────────────────────── Cloud surface (/new) ─────────────────────────
+   Product-led homepage draft: cool cloud-white with a violet cast, deep blue-black ink,
+   brand iris for the second line of every heading. Scoped to .cloudy so the rest of the
+   site keeps its own palette. */
+.cloudy {
+  --color-porcelain: #f3f4fa;
+  --color-paper: #ffffff;
+  --color-mist: #e8eaf5;
+  --color-line: #dcdfee;
+  --color-ink: #0d0f1c;
+  --color-slate: #5f6580;
   --color-iris-soft: #e9e7ff;
   background: var(--color-porcelain);
   color: var(--color-ink);
 }
-:root[data-theme="dark"] .warm {
-  --color-porcelain: #0d0d0c;
-  --color-paper: #171715;
-  --color-mist: #1f1e1c;
-  --color-line: #2c2b28;
-  --color-ink: #eeede8;
-  --color-slate: #9c9b94;
+:root[data-theme="dark"] .cloudy {
+  --color-porcelain: #090a12;
+  --color-paper: #12141f;
+  --color-mist: #1a1d2c;
+  --color-line: #252939;
+  --color-ink: #ecedf6;
+  --color-slate: #9298b0;
   --color-iris-soft: #1f1c45;
 }
-.warm .display {
+.cloudy .display {
   letter-spacing: -0.05em;
   line-height: 0.98;
 }
-.warm .tone {
-  color: var(--color-slate);
+.cloudy .tone {
+  color: var(--color-iris);
+}
+:root[data-theme="dark"] .cloudy .tone {
+  color: #a49cff;
+}
+/* Route-map dots behind the building-block stage */
+.cloudy .route-dots {
+  background-image: radial-gradient(rgb(13 15 28 / 0.09) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+:root[data-theme="dark"] .cloudy .route-dots {
+  background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);
 }
 @keyframes drift {
   50% { transform: translateY(-6px); }

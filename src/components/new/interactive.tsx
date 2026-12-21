@@ -99,7 +99,7 @@ export function BootstrapSwitcher() {
   }, [host, visible, snippet]);
 
   return (
-    <div ref={ref} className="overflow-hidden rounded-[22px] bg-[#111110] text-white shadow-2xl shadow-black/15">
+    <div ref={ref} className="overflow-hidden rounded-[22px] bg-[#0d0f1c] text-white shadow-2xl shadow-black/15">
       <div role="tablist" aria-label="AI host" className="flex overflow-x-auto border-b border-white/10 [scrollbar-width:none]">
         {hosts.map((h) => (
           <button
@@ -166,7 +166,7 @@ function BuildVisual() {
   ];
   return (
     <div className="flex flex-col items-center gap-2.5 text-[13px]">
-      <span className="inline-flex items-center gap-2 rounded-full bg-[#111110] px-3.5 py-2 font-medium text-white">
+      <span className="inline-flex items-center gap-2 rounded-full bg-[#0d0f1c] px-3.5 py-2 font-medium text-white">
         <Sparkles size={14} className="text-[#c4b5fd]" /> Progenitor drafts
       </span>
       <span className="h-5 w-px bg-ink/20" />
@@ -207,7 +207,7 @@ function HostingVisual() {
           <div key={st.label} className="relative flex flex-col items-center gap-2 text-center">
             <span
               className={`flex h-12 w-12 items-center justify-center rounded-2xl ${
-                st.state === "done" ? "bg-[#111110] text-white" : "border-2 border-dashed border-[#ea580c]/60 bg-[#fff7ed] text-[#ea580c]"
+                st.state === "done" ? "bg-[#0d0f1c] text-white" : "border-2 border-dashed border-[#ea580c]/60 bg-[#fff7ed] text-[#ea580c]"
               }`}
             >
               <st.icon size={19} />
@@ -284,7 +284,7 @@ function EventsVisual() {
           </li>
         ))}
       </ul>
-      <div className="mt-3 flex items-center gap-2 rounded-xl bg-[#111110] px-3.5 py-2.5 text-white">
+      <div className="mt-3 flex items-center gap-2 rounded-xl bg-[#0d0f1c] px-3.5 py-2.5 text-white">
         <Sun size={14} className="text-[#fcd34d]" /> Session starts: 3 swept, reconciled
       </div>
     </div>
@@ -410,7 +410,7 @@ export function BuiltInHelp() {
             <button
               onClick={() => setPick(i)}
               aria-pressed={i === pick}
-              className={`w-full rounded-2xl px-5 py-4 text-left text-[15px] font-medium transition ${i === pick ? "bg-[#111110] text-white" : "bg-paper hover:bg-mist"}`}
+              className={`w-full rounded-2xl px-5 py-4 text-left text-[15px] font-medium transition ${i === pick ? "bg-[#0d0f1c] text-white" : "bg-paper hover:bg-mist"}`}
             >
               {x.q}
             </button>
