@@ -118,7 +118,7 @@ export default function NewHome() {
         </section>
 
         {/* ── 2 · The five building blocks, as story cards (A) ── */}
-        <section id="primitives" className="scroll-mt-20 px-4 pb-20 pt-6 sm:px-6">
+        <section id="primitives" className="scroll-mt-20 px-4 pb-20 pt-9 sm:px-6">
           <div className="mx-auto max-w-6xl">
             <Reveal className="mb-10">
               <Eyebrow path="primitives" />
