@@ -382,11 +382,11 @@ function Stage({ block, className = "" }: { block: (typeof blocks)[number]; clas
   );
 }
 
-/* On wide screens the section pins in place and scrolling steps through the blocks */
+/* On wide screens the section (heading included) pins in place and scrolling steps through the blocks */
 const STEP_VH = 45; // scroll distance per block, in viewport heights
-const PIN_TOP = 96; // matches lg:top-24
+const PIN_TOP = 80; // matches lg:top-20
 
-export function BuildingBlocks() {
+export function BuildingBlocks({ header }: { header?: React.ReactNode }) {
   const [active, setActive] = useState(0);
   const cur = blocks[active];
   const track = useRef<HTMLDivElement>(null);
@@ -425,10 +425,12 @@ export function BuildingBlocks() {
   return (
     <div
       ref={track}
-      style={{ ["--track-h" as string]: `calc(680px + ${blocks.length * STEP_VH}vh)` }}
+      style={{ ["--track-h" as string]: `calc(760px + ${blocks.length * STEP_VH}vh)` }}
       className="lg:h-[var(--track-h)]"
     >
-    <div ref={pinned} className="grid gap-6 lg:sticky lg:top-24 lg:grid-cols-[0.9fr_1.1fr] lg:gap-10 [&>*]:min-w-0">
+    <div ref={pinned} className="lg:sticky lg:top-20">
+    {header}
+    <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-10 [&>*]:min-w-0">
       <ul className="border-t border-line">
         {blocks.map((b, i) => {
           const p = primitives.find((x) => x.name === b.key)!;
@@ -487,6 +489,7 @@ export function BuildingBlocks() {
       <div className="hidden lg:block">
         <Stage block={cur} className="h-full" />
       </div>
+    </div>
     </div>
     </div>
   );

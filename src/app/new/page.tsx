@@ -120,14 +120,18 @@ export default function NewHome() {
         {/* ── 2 · The five building blocks, as story cards (A) ── */}
         <section id="primitives" className="scroll-mt-20 px-4 pb-20 pt-9 sm:px-6">
           <div className="mx-auto max-w-6xl">
-            <Reveal className="mb-10">
-              <Eyebrow path="primitives" />
-              <H2 className="mt-4">
-                Five building blocks. <span className="tone">All yours.</span>
-              </H2>
-            </Reveal>
-            <Reveal delay={0.06}>
-              <BuildingBlocks />
+            <Reveal>
+              {/* the heading pins with the blocks while you scroll through them */}
+              <BuildingBlocks
+                header={
+                  <div className="mb-10">
+                    <Eyebrow path="primitives" />
+                    <H2 className="mt-4">
+                      Five building blocks. <span className="tone">All yours.</span>
+                    </H2>
+                  </div>
+                }
+              />
             </Reveal>
           </div>
         </section>
