@@ -18,7 +18,6 @@ import {
   Mail,
   RotateCcw,
   Send,
-  Sparkles,
 } from "lucide-react";
 import { Badge } from "./chrome";
 import { HostLogo } from "./host-logo";
@@ -353,7 +352,7 @@ const blocks = [
 
 function Stage({ block, className = "" }: { block: (typeof blocks)[number]; className?: string }) {
   return (
-    <div className={`route-dots relative overflow-hidden rounded-[28px] border border-line bg-paper ${className}`}>
+    <div className={`route-dots relative flex flex-col overflow-hidden rounded-[28px] border border-line bg-paper ${className}`}>
       {/* a soft glow in the block's colour, so each one has its own light */}
       <div
         className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full opacity-40 blur-[70px] transition-colors duration-500 dark:opacity-25"
@@ -365,7 +364,7 @@ function Stage({ block, className = "" }: { block: (typeof blocks)[number]; clas
         theorymcp.ai/acme<span className="text-ink">{block.path}</span>
       </div>
       {/* fixed height on wide screens so the stage doesn't jump between blocks */}
-      <div className="relative flex items-center px-5 py-8 sm:px-10 sm:py-10 lg:min-h-[460px]">
+      <div className="relative flex flex-1 items-center px-5 py-8 sm:px-10 sm:py-8 lg:min-h-[440px]">
         <AnimatePresence mode="wait">
           <motion.div
             key={block.key}
@@ -383,11 +382,53 @@ function Stage({ block, className = "" }: { block: (typeof blocks)[number]; clas
   );
 }
 
+/* On wide screens the section pins in place and scrolling steps through the blocks */
+const STEP_VH = 45; // scroll distance per block, in viewport heights
+const PIN_TOP = 96; // matches lg:top-24
+
 export function BuildingBlocks() {
   const [active, setActive] = useState(0);
   const cur = blocks[active];
+  const track = useRef<HTMLDivElement>(null);
+  const pinned = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const on = () => {
+      if (!wide.matches || !track.current || !pinned.current) return;
+      const range = track.current.offsetHeight - pinned.current.offsetHeight;
+      if (range <= 0) return;
+      const progress = Math.min(1, Math.max(0, (PIN_TOP - track.current.getBoundingClientRect().top) / range));
+      setActive(Math.min(blocks.length - 1, Math.floor(progress * blocks.length)));
+    };
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => {
+      window.removeEventListener("scroll", on);
+      window.removeEventListener("resize", on);
+    };
+  }, []);
+
+  // Clicking a block on wide screens scrolls to its stretch of the track, so scroll and selection agree
+  const pick = (i: number) => {
+    const el = track.current;
+    if (el && pinned.current && window.matchMedia("(min-width: 1024px)").matches) {
+      const range = el.offsetHeight - pinned.current.offsetHeight;
+      const top = el.getBoundingClientRect().top + window.scrollY - PIN_TOP;
+      window.scrollTo({ top: top + ((i + 0.5) / blocks.length) * range, behavior: "smooth" });
+    } else {
+      setActive(i);
+    }
+  };
+
   return (
-    <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-10 [&>*]:min-w-0">
+    <div
+      ref={track}
+      style={{ ["--track-h" as string]: `calc(680px + ${blocks.length * STEP_VH}vh)` }}
+      className="lg:h-[var(--track-h)]"
+    >
+    <div ref={pinned} className="grid gap-6 lg:sticky lg:top-24 lg:grid-cols-[0.9fr_1.1fr] lg:gap-10 [&>*]:min-w-0">
       <ul className="border-t border-line">
         {blocks.map((b, i) => {
           const p = primitives.find((x) => x.name === b.key)!;
@@ -403,12 +444,12 @@ export function BuildingBlocks() {
               />
               <button
                 aria-expanded={on}
-                onClick={() => setActive(i)}
-                className="flex w-full items-center justify-between gap-4 py-5 pl-5 pr-1 text-left"
+                onClick={() => pick(i)}
+                className="flex w-full items-center justify-between gap-4 py-3.5 pl-5 pr-1 text-left"
               >
                 <span className="min-w-0">
-                  <span className="block font-mono text-[12px] text-slate">{b.path}</span>
-                  <span className={`mt-1 block text-[1.35rem] font-semibold leading-tight tracking-[-0.03em] transition sm:text-[1.5rem] ${on ? "" : "text-ink/45 hover:text-ink/75"}`}>
+                  <span className="block font-mono text-[11.5px] text-slate">{b.path}</span>
+                  <span className={`mt-0.5 block text-[1.3rem] font-semibold leading-tight tracking-[-0.03em] transition ${on ? "" : "text-ink/45 hover:text-ink/75"}`}>
                     {b.key}
                   </span>
                 </span>
@@ -423,13 +464,13 @@ export function BuildingBlocks() {
                     transition={{ duration: 0.3, ease: "easeOut" }}
                     className="overflow-hidden"
                   >
-                    <div className="pb-6 pl-5 pr-1">
-                      <p className="text-[17px] font-semibold leading-snug tracking-[-0.02em]">{b.title}</p>
-                      <p className="mt-2 text-[15px] leading-relaxed text-slate">{b.sub}</p>
+                    <div className="pb-5 pl-5 pr-1">
+                      <p className="text-[16px] font-semibold leading-snug tracking-[-0.02em]">{b.title}</p>
+                      <p className="mt-1.5 text-[14.5px] leading-relaxed text-slate">{b.sub}</p>
                       <Link
                         href={p.href}
                         {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
-                        className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-semibold underline underline-offset-4"
+                        className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-semibold underline underline-offset-4"
                       >
                         Learn more <ArrowRight size={14} />
                       </Link>
@@ -442,15 +483,11 @@ export function BuildingBlocks() {
             </li>
           );
         })}
-        <li className="flex items-center gap-1.5 pt-4 text-[13px] text-slate">
-          <Sparkles size={13} /> The screens are interactive. Example data throughout.
-        </li>
       </ul>
       <div className="hidden lg:block">
-        <div className="sticky top-24">
-          <Stage block={cur} />
-        </div>
+        <Stage block={cur} className="h-full" />
       </div>
+    </div>
     </div>
   );
 }
